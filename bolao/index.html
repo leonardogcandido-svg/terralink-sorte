@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Bolão · Terralink Sorte</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-O6AlI1IGjogLM6I2WdX7RmAxY7tOU3YkqTR6oA6YiFQ=';connect-src https://servicebus2.caixa.gov.br https://servicebus3.caixa.gov.br https://loteriascaixa-api.herokuapp.com;base-uri 'none';form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0740fd">
+<meta property="og:title" content="Você está no bolão"><meta property="og:description" content="Veja os números, a sua parte e o resultado."><meta property="og:image" content="https://leonardogcandido-svg.github.io/terralink-sorte/icone-512.png">
+<style>
+:root{color-scheme:light dark;--bg:#f5f7f8;--sf:#fff;--ink:#162730;--sub:#56666e;--ac:#0740fd;--act:#fff;--ok:#01aa01;--pr:#016b01;--li:#dde3e6;--ct:#74848c;--hero:#0740fd}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1419;--sf:#14232b;--ink:#eef3f5;--sub:#a9b8c0;--ac:#7c99ff;--act:#162730;--ok:#3ecf3e;--pr:#3ecf3e;--li:#263a45;--hero:#0029ab}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+h1,h2,p,ul{margin:0;padding:0}.w{max-width:680px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+header{background:var(--hero);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 24px}.ma{display:flex;align-items:center;gap:10px;font-weight:700}.ma svg{width:44px;height:34px}
+h1{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:20px 0 8px;overflow-wrap:anywhere}#gr{font-size:20px;font-weight:700}#ob{margin-top:4px}
+main{display:grid;gap:14px;padding-block:16px 32px}section{background:var(--sf);border-radius:20px;padding:18px 16px}h2{font-size:21px;line-height:1.2;margin-bottom:6px}.s{color:var(--sub);font-size:15px}
+ul{list-style:none}li{display:grid;gap:8px;padding:13px 0;border-top:1px solid var(--li)}#ps li{grid-template-columns:1fr auto;align-items:center}#ps b,#ps span{display:block}#ps li>b{text-align:right}
+.bs{display:flex;flex-wrap:wrap;gap:6px}.b{min-width:36px;height:36px;border-radius:18px;padding:0 6px;display:grid;place-items:center;background:var(--ac);color:var(--act);font-weight:700;font-size:16px}.bs.mu .b{min-width:31px;height:31px;font-size:14px;padding:0 3px}.tv{border-radius:9px;background:none;color:var(--ink);border:2px solid var(--ac)}.no{background:none;color:var(--sub);border:1px solid var(--ct)}.ok{background:var(--ok);color:#162730;box-shadow:inset 0 0 0 3px var(--sf);outline:2px solid var(--ok);outline-offset:-2px}
+.bom{color:var(--pr);font-weight:700}button{font:inherit;font-weight:700;min-height:48px;width:100%;margin-top:12px;border-radius:14px;border:1px solid var(--ct);background:none;color:inherit}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style></head><body>
+<header><div class="w"><div class="ma"><svg viewBox="-28 -12 172 124" aria-hidden="true"><path d="M-11 6.1L60 50" stroke="#FDA004" stroke-width="26" stroke-linecap="round"/><path d="M-11 93.9L60 50" stroke="#01AA01" stroke-width="26" stroke-linecap="round"/><g fill="#fff"><circle cx="4" cy="50" r="17"/><path d="M83 33A17 17 0 0 1 83 67Z"/><circle cx="124" cy="50" r="16"/></g></svg>Terralink Sorte</div><h1 id="ti">Bolão</h1><p id="gr" role="status"></p><p id="ob"></p></div></header>
+<main class="w" id="co" hidden><section><h2>Resultado</h2><div id="rs"></div><button id="re" type="button">Ver se já saiu</button></section><section><h2>Quem participa</h2><p class="s" id="pt"></p><ul id="ps"></ul></section><section><h2 id="ct"></h2><ul id="js"></ul></section>
+<p class="s">Página só para acompanhar: não vende cotas, não recebe pagamento e não é da Caixa. Os números e as partes foram informados por quem organizou. Confirme o resultado e o prêmio na Caixa.</p></main>
+<script>{
+// p: preço da aposta mínima; b: números da aposta mínima; s: sorteados; off: 1 se o volante começa em 1; j: acertos premiados
+const LOT={
+ megasena:{n:'Mega-Sena',cor:'#1c7f57',tot:60,s:6,b:6,min:6,max:20,off:1,p:6,j:[6,5,4],pag:'Mega-Sena',api:'megasena',esp:{n:'Mega da Virada',q:'31 de dezembro ou 1º de janeiro',v:509e6}},
+ lotofacil:{n:'Lotofácil',cor:'#930089',tot:25,s:15,b:15,min:15,max:20,off:1,p:3.5,j:[15,14,13,12,11],pag:'Lotofacil',api:'lotofacil',esp:{n:'Lotofácil da Independência',q:'setembro',v:241e6}},
+ quina:{n:'Quina',cor:'#2f1b9c',tot:80,s:5,b:5,min:5,max:15,off:1,p:3,j:[5,4,3,2],pag:'Quina',api:'quina',esp:{n:'Quina de São João',q:'junho',v:148e6}},
+ lotomania:{n:'Lotomania',cor:'#f78100',esc:1,tot:100,s:20,b:50,min:50,max:50,off:0,p:3,j:[20,19,18,17,16,15,0],pag:'Lotomania',api:'lotomania'},
+ timemania:{n:'Timemania',cor:'#057a38',tot:80,s:7,b:10,min:10,max:10,off:1,p:3.5,j:[7,6,5,4,3],x:'Time do Coração',pag:'Timemania',api:'timemania'},
+ duplasena:{n:'Dupla Sena',cor:'#a61324',tot:50,s:6,b:6,min:6,max:15,off:1,p:3,j:[6,5,4,3],pag:'Dupla-Sena',api:'duplasena',esp:{n:'Dupla de Páscoa',q:'março ou abril',v:40e6}},
+ diadesorte:{n:'Dia de Sorte',cor:'#cb852b',esc:1,tot:31,s:7,b:7,min:7,max:15,off:1,p:2.5,j:[7,6,5,4],x:'Mês de Sorte',pag:'Dia-de-Sorte',api:'diadesorte'},
+ supersete:{n:'Super Sete',cor:'#a8cf45',esc:1,tot:70,s:7,b:7,min:7,max:21,off:0,p:3,j:[7,6,5,4,3],pag:'Super-Sete',api:'supersete'},
+ maismilionaria:{n:'+Milionária',cor:'#2e3078',tot:50,s:6,b:6,min:6,max:12,off:1,p:6,j:[6,6,5,5,4,4,3,3,2,2],pag:'Mais-Milionaria',api:'maismilionaria'}};
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const comb=(n,k)=>{if(k<0||k>n)return 0;k=Math.min(k,n-k);let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+const dd=n=>String(n).padStart(2,'0'),limpo=t=>String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const fixa=l=>LOT[l].min==LOT[l].max;
+// Super Sete guarda posições 0-69 (coluna × 10 + número)
+const colunas=g=>Array.from({length:7},(_,i)=>g.n.filter(x=>Math.floor(x/10)==i).map(x=>x%10));
+
+function simples(l,g){ // quantas apostas mínimas cabem no jogo
+  if(l=='supersete')return colunas(g).reduce((p,c)=>p*c.length,1);
+  return (fixa(l)?1:comb(g.n.length,LOT[l].b))*(l=='maismilionaria'?comb((g.t||[0,0]).length,2):1)}
+const simplesK=(l,k,t=2)=>l=='supersete'?(k<=14?2**(k-7):2**(21-k)*3**(k-14)):(fixa(l)?1:comb(k,LOT[l].b))*(l=='maismilionaria'?comb(t,2):1);
+const faixas=l=>l=='maismilionaria'?['6 + 2 trevos','6 + 1 ou 0 trevo','5 + 2 trevos','5 + 1 ou 0 trevo','4 + 2 trevos','4 + 1 ou 0 trevo','3 + 2 trevos','3 + 1 trevo','2 + 2 trevos','2 + 1 trevo']
+  :[...LOT[l].j.map(j=>j+' acertos'),...(LOT[l].x?[LOT[l].x]:[])];
+
+function erro(l,g){ // '' quando o jogo é válido
+  const L=LOT[l],k=g.n.length;if(new Set(g.n).size!=k)return 'tem número repetido';
+  if(g.n.some(x=>!Number.isInteger(x)||x<L.off||x>=L.tot+L.off))return `tem número fora de ${dd(L.off)} a ${L.tot+L.off-1}`;
+  if(k<L.min||k>L.max)return L.min==L.max?`precisa de ${L.min} números e tem ${k}`:`precisa de ${L.min} a ${L.max} números e tem ${k}`;
+  if(l=='supersete'){const c=colunas(g).map(x=>x.length);if(Math.min(...c)<(k>14?2:1)||Math.max(...c)>(k>14?3:2))return 'não segue o limite por coluna'}
+  if(l=='maismilionaria'){const t=g.t||[];if(t.length<2||t.length>6||new Set(t).size!=t.length||t.some(x=>!(x>=1&&x<=6)))return 'precisa de 2 a 6 trevos, de 1 a 6'}
+  return ''}
+
+// val fica null quando ganhou mas a Caixa ainda não publicou o valor da faixa
+// r: {n:[sorteio, ...], t:[trevos], x:'mês ou time', p:[[ganhadores, valor], ...]} → acertos por sorteio, prêmios por faixa e valor
+function conferir(l,g,r){
+  const L=LOT[l],k=g.n.length,ac=[],q=[];
+  r.n.forEach(s=>{
+    const S=new Set(l=='supersete'?s.map((x,i)=>i*10+x):s),h=g.n.filter(x=>S.has(x)).length;ac.push(h);
+    if(l=='supersete'){let P=[1];colunas(g).forEach((c,i)=>{const a=c.includes(s[i])?1:0,e=c.length-a,N=Array(P.length+1).fill(0);P.forEach((v,z)=>{N[z]+=v*e;N[z+1]+=v*a});P=N});L.j.forEach(j=>q.push(P[j]))}
+    else if(l=='maismilionaria'){const T=g.t||[],th=T.filter(x=>r.t.includes(x)).length,e=T.length-th,p2=comb(th,2),p1=th*e,p0=comb(e,2);
+      L.j.forEach((j,i)=>q.push(comb(h,j)*comb(k-h,6-j)*(i%2==0?p2:i<6?p1+p0:p1)))}
+    else L.j.forEach(j=>q.push(fixa(l)?+(h==j):comb(h,j)*comb(k-h,L.b-j)))});
+  if(L.x)q.push(+(!!g.x&&!!r.x&&limpo(g.x)==limpo(r.x)));
+  return{ac,q,val:r.p&&!q.some((x,i)=>x&&!(r.p[i]?.[1]>0))?q.reduce((s,x,i)=>s+(x?x*r.p[i][1]:0),0):null,premiado:q.some(x=>x>0)}}
+const melhor=(l,c)=>{const n=faixas(l),i=c.q.findIndex(x=>x>0);return i<0?'':n[l=='duplasena'?i%4:i]};
+
+// ---------- histórico compactado: 3 letras de data + números
+const ALF='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%()*+,-.:;=?@[]^_{|}~',B62=62n;
+const DIA0=Date.UTC(1994,0,1),emDia=d=>{const[a,b,c]=d.split('/').map(Number);return(Date.UTC(c,b-1,a)-DIA0)/864e5},deDia=n=>{const d=new Date(DIA0+n*864e5);return dd(d.getUTCDate())+'/'+dd(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()};
+const larg=l=>l=='lotofacil'?5:l=='lotomania'?17:LOT[l].s*(l=='duplasena'?2:1)+(l=='maismilionaria'?2:0);
+function compactar(l,r){let d=emDia(r.d),s='';for(let i=0;i<3;i++){s=ALF[d%62]+s;d=Math.floor(d/62)}
+  if(l=='lotofacil'||l=='lotomania'){let b=0n,t='';r.n[0].forEach(x=>b|=1n<<BigInt(x-LOT[l].off));for(let i=0;i<larg(l);i++){t=ALF[Number(b%B62)]+t;b/=B62}return s+t}
+  return s+[...r.n.flat(),...(r.t||[])].map(x=>ALF[x]).join('')}
+function abrir(l,h){ // h: {i: primeiro concurso, f: [concursos que faltam], s: texto} → Map concurso → {c,d,n,t}
+  const m=new Map(),w=larg(l)+3,F=new Set(h.f||[]);let c=h.i;
+  for(let i=0;i<h.s.length;i+=w){while(F.has(c))c++;const v=[...h.s.slice(i,i+w)].map(x=>ALF.indexOf(x)),r={c,d:deDia(v[0]*3844+v[1]*62+v[2])},z=v.slice(3);
+    if(l=='lotofacil'||l=='lotomania'){let b=0n;z.forEach(x=>b=b*B62+BigInt(x));r.n=[[]];for(let x=0;x<LOT[l].tot;x++)if(b>>BigInt(x)&1n)r.n[0].push(x+LOT[l].off)}
+    else if(l=='duplasena')r.n=[z.slice(0,6),z.slice(6)];else if(l=='maismilionaria'){r.n=[z.slice(0,6)];r.t=z.slice(6)}else r.n=[z];
+    m.set(c++,r)}
+  return m}
+
+
+const horaDe=d=>emDia(d)%7==1||d.startsWith('01/01')?11:21;
+const x2=t=>(t||'').replace(/\0/g,'').replace(/\s+/g,' ').replace(' /','/').trim();
+function norma(l,c,d,dz,t,x,pr,arr){ // formato único de resultado
+  let n=dz.map(Number);n=l=='duplasena'?[n.slice(0,6).sort((a,b)=>a-b),n.slice(6).sort((a,b)=>a-b)]:[l=='supersete'?n:n.sort((a,b)=>a-b)];
+  const r={c,d,n,p:pr,arr};if(l=='maismilionaria')r.t=t.map(Number).sort();if(LOT[l].x)r.x=x2(x);return r}
+const daAberta=(l,x)=>norma(l,x.concurso,x.data,x.dezenas,x.trevos,x.timeCoracao||x.mesSorte,x.premiacoes.map(p=>[p.ganhadores,p.valorPremio]),x.valorArrecadado);
+const daCaixa=(l,x)=>norma(l,x.numero,x.dataApuracao,[...(l=='supersete'?x.dezenasSorteadasOrdemSorteio:x.listaDezenas),...(x.listaDezenasSegundoSorteio||[])],x.trevosSorteados||[],x.nomeTimeCoracaoMesSorte,x.listaRateioPremio.sort((a,b)=>a.faixa-b.faixa).map(p=>[p.numeroDeGanhadores,p.valorPremio]),x.valorArrecadado);
+
+const num=(v,max=5e9)=>typeof v=='number'&&Number.isFinite(v)&&v>=0&&v<=max,data=d=>/^\d\d\/\d\d\/\d{4}$/.test(d)&&deDia(emDia(d))==d&&emDia(d)>0&&emDia(d)<=emDia(deDia((Date.now()-Date.UTC(1994,0,1))/864e5))+1,nome=t=>/^[\p{L}\d .,'\/()-]{0,40}$/u.test(t||'');
+const vale=(l,r)=>{const L=LOT[l],ss=l=='supersete',serie=(v,q,a,b,rep)=>v.length==q&&v.every(z=>Number.isInteger(z)&&z>=a&&z<=b)&&(rep||new Set(v).size==q);
+  return r.n.length==(l=='duplasena'?2:1)&&r.n.every(s=>serie(s,L.s,ss?0:L.off,ss?9:L.tot+L.off-1,ss))&&(l!='maismilionaria'||serie(r.t,2,1,6))&&r.p.length==L.j.length*r.n.length+(L.x?1:0)&&r.p.every(p=>num(p[0],1e9)&&Number.isInteger(p[0])&&num(p[1]))&&num(r.arr)&&data(r.d)&&Number.isInteger(r.c)&&r.c>0&&r.c<1e5&&nome(r.x)};
+
+// pessoa: {n: nome, t: telefone, p: parte em %, f: percentual digitado por quem organiza}. gente[0] é quem organiza.
+const PAGB='https://leonardogcandido-svg.github.io/terralink-sorte/bolao/',MAXG=50;
+const pcb=p=>p.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%',rsb=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}).replace(/\u00a0/g,' '); // c em centavos
+function dividir(gente){ // quem não foi digitado reparte o resto em partes iguais, sem arredondar
+  const lv=gente.filter(x=>!x.f),r=Math.max(0,100-gente.reduce((s,x)=>s+(x.f?x.p:0),0));for(const x of lv)x.p=r/lv.length;return gente}
+// telefone escondido num nome; datas e anos (2026/2027, 31-12-2026) não contam
+const temFone=n=>(String(n||'').match(/\d[\d\s().-]{6,}\d/g)||[]).some(t=>t.replace(/\D/g,'').length>=10||/^\d{4,5}[-\s.]?\d{4}$/.test(t)&&!/^(19|20)\d\d\D?(19|20)\d\d$/.test(t));
+function erroGente(gente){const s=gente.reduce((a,x)=>a+x.p,0);
+  if(gente.length<2)return'Coloque pelo menos mais uma pessoa';if(gente.length>MAXG)return`O bolão vai até ${MAXG} pessoas`;
+  if(Math.abs(s-100)>.0005)return`A soma está em ${pcb(s)}. Precisa fechar em 100%`;
+  const z=gente.findIndex(x=>!(x.p>=.01));if(z>=0)return`${gente[z].n||(z?`A pessoa ${z+1}`:'Você')} ficou com 0%. Dê uma parte ou tire do bolão`;
+  const t=gente.findIndex(x=>temFone(x.n));if(t>=0)return`Tire o telefone do nome da pessoa ${t+1}: o nome aparece na página dos amigos`;
+  const q=gente.findIndex((x,i)=>i&&!x.n.trim());return q>0?`Falta o nome da pessoa ${q+1}`:''}
+function repartir(total,gente){ // centavos inteiros que sempre fecham no total; a sobra vai para as maiores frações
+  const a=gente.map((x,i)=>{const c=total*x.p/100,b=Math.floor(c+1e-6);return{i,b,r:Math.round((c-b)*1e6)}});let f=total-a.reduce((s,x)=>s+x.b,0);
+  for(const x of[...a].sort((x,y)=>y.r-x.r||x.i-y.i)){if(f<=0)break;x.b++;f--}return a.map(x=>x.b)}
+function foneBR(t){ // só dígitos, com 55; '' quando não dá para usar
+  let d=String(t||'').replace(/\D/g,'');if(/^\s*\+(?!55)/.test(t||''))return d.length>=8&&d.length<=15?d:'';d=d.replace(/^0+/,'');if(d.length>11&&d.startsWith('55'))d=d.slice(2);
+  return/^[1-9]\d(9\d{8}|[2-5]\d{7})$/.test(d)?'55'+d:''}
+const foneTxt=t=>{const d=foneBR(t);return d.startsWith('55')?d.replace(/^55(\d\d)(\d+)(\d{4})$/,'($1) $2-$3'):d?'+'+d:String(t||'').trim()};
+function lerPessoas(txt){ // "Ana 62 99999-0000" por linha; também aceita só o nome
+  return txt.split(/[\n;]+/).map(l=>{const m=l.match(/\+?\(?\d[\d\s().-]{6,}\d/),n=l.replace(/\+?\(?\d[\d\s().-]{6,}\d/g,'').replace(/^\s*\d{1,3}\s*[).:-]\s*/,'').replace(/[\t,:|–-]+/g,' ').replace(/\s+/g,' ').trim().slice(0,40);return{n,t:m?foneTxt(m[0]):''}}).filter(x=>x.n)}
+
+// ---------- link: tudo que a página mostra vai depois do #, que o navegador não envia ao servidor. Nunca leva telefone nem foto.
+const A64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const b64=s=>{const u=new TextEncoder().encode(s);let o='';for(let i=0;i<u.length;i+=3){const n=u[i]<<16|(u[i+1]||0)<<8|(u[i+2]||0);o+=A64[n>>18]+A64[n>>12&63]+(i+1<u.length?A64[n>>6&63]:'')+(i+2<u.length?A64[n&63]:'')}return o};
+const de64=s=>{const o=[];let n=0,b=0;for(const c of s){const v=A64.indexOf(c);if(v<0)throw Error('link');n=(n<<6|v)&0xffffff;b+=6;if(b>=8){b-=8;o.push(n>>b&255)}}return new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(o))};
+const primeiro=n=>String(n||'').trim().split(/\s+/)[0].slice(0,20);
+const mapa=(v,tot)=>{let o='';for(let i=0;i<tot;i+=6){let n=0;for(let j=0;j<6;j++)if(v.includes(i+j))n|=1<<j;o+=A64[n]}return o},demapa=s=>[...s].flatMap((c,i)=>{const n=A64.indexOf(c);if(n<0)throw Error('link');return[0,1,2,3,4,5].filter(j=>n>>j&1).map(j=>i*6+j)});
+const jogoCod=(l,g)=>mapa(g.n.map(x=>x-LOT[l].off),LOT[l].tot)+(g.t?A64[g.t.reduce((s,x)=>s|1<<x-1,0)]:'')+(g.x?'.'+g.x:'');
+function codigo(b){ // b: {l,c,ct,nome,d,gs,custo,gente}
+  return'1'+b64(JSON.stringify([b.l,b.c,b.ct||1,String(b.nome||'').slice(0,60),b.d||'',b.custo,b.gs.map(g=>jogoCod(b.l,g)),b.gente.map(x=>[primeiro(x.n)||'Organizador',x.f?x.p:0])]))}
+function lerCodigo(s){ // null quando o link está incompleto ou foi mexido
+  try{if(s[0]!='1'||s.length>12e3)return null;const[l,c,ct,nome,d,custo,js,ps]=JSON.parse(de64(s.slice(1)));if(!Object.hasOwn(LOT,l)||!(Number.isInteger(c)&&c>0&&c<1e5)||!(Number.isInteger(ct)&&ct>=1&&ct<=24)||!(Number.isInteger(custo)&&custo>=0&&custo<1e9)||!Array.isArray(js)||!js.length||js.length>100||!Array.isArray(ps)||ps.length>MAXG)return null;
+    const w=Math.ceil(LOT[l].tot/6),gs=js.map(j=>{const[a,x]=String(j).split('.'),g={n:demapa(a.slice(0,w)).map(z=>z+LOT[l].off)};if(l=='maismilionaria')g.t=demapa(a.slice(w)).map(z=>z+1);if(x)g.x=x.slice(0,40);if(erro(l,g))throw 1;return g});
+    const gente=dividir(ps.map(([n,p])=>({n:String(n).slice(0,20),p:+p,f:p>0})));if(erroGente(gente))return null;
+    return{l,c,ct,nome:String(nome).slice(0,60),d:/^\d\d\/\d\d\/\d{4}$/.test(d)?d:'',custo,gs,gente}}catch{return null}}
+
+// ---------- conferência e mensagens
+function placar(l,gs,rs){ // rs: resultados já sorteados → prêmio bruto do bolão inteiro, em centavos
+  let v=0,sem=false,premiado=false,m=0;for(const r of rs)for(const g of gs){const q=conferir(l,g,r);v+=Math.round((q.val||0)*100);m=Math.max(m,...q.ac);if(q.premiado){premiado=true;if(q.val==null)sem=true}}return{v,sem,premiado,m}}
+
+const $=i=>document.getElementById(i),el=(t,x='',c='')=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};let B=null,RS=[],vez=0;
+const agora=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{dia:emDia(`${p.day}/${p.month}/${p.year}`),h:+p.hour}},antes=()=>{if(!B.d)return false;const a=agora(),d=emDia(B.d);return a.dia<d||a.dia==d&&a.h<horaDe(B.d)};
+const FONTES=[['https://servicebus2.caixa.gov.br/portaldeloterias/api/',l=>LOT[l].api,daCaixa,'Caixa'],['https://servicebus3.caixa.gov.br/portaldeloterias/api/',l=>LOT[l].api,daCaixa,'Caixa'],['https://loteriascaixa-api.herokuapp.com/api/',l=>l,daAberta,'cópia pública']];
+async function busca(l,c){for(const[u,n,f,de]of FONTES)try{const t=new AbortController,z=setTimeout(()=>t.abort(),12e3);let r;try{r=await fetch(`${u}${n(l)}/${c}`,{signal:t.signal,credentials:'omit'})}finally{clearTimeout(z)}if(!r.ok)continue;const x=f(l,await r.json());if(x.c==c&&vale(l,x))return{...x,de}}catch{}return null}
+function bolas(l,g,r){const S=(r?.n||[]).map(s=>new Set(l=='supersete'?s.map((x,j)=>j*10+x):s)),ac=x=>S.some(s=>s.has(x)),d=el('div','','bs'+(g.n.length>10?' mu':'')),poe=(t,ok,c='')=>{const e=el('span',t,'b'+(r?ok?' ok':' no':c));if(r&&ok)e.append(el('span',' acertou','vh'));d.append(e)};
+  if(l=='supersete')colunas(g).forEach((q,j)=>poe(q.join('/'),q.some(z=>ac(j*10+z))));else g.n.forEach(x=>poe(dd(x),ac(x)));for(const t of g.t||[])poe('T'+t,r?.t?.includes(t),' tv');return d}
+function mostrar(){const{l,c,ct,nome,gs,custo,gente}=B,L=LOT[l],p=RS.length?placar(l,gs,RS):null,v=repartir(p?p.v:custo,gente),pagou=repartir(custo,gente),fim=RS.length==ct;
+  document.title=`Bolão ${nome}`;$('ti').textContent=`Bolão ${nome}`;$('ob').textContent=`${L.n}, concurso ${c}${ct>1?` a ${c+ct-1}`:''}`+(p||!B.d?'':`. Sorteio em ${B.d}, ${horaDe(B.d)}h`);
+  $('gr').textContent=p?p.premiado?p.v?`Ganhou ${rsb(p.v)}${p.sem?' e mais uma parte a confirmar':''}`:'Ganhou! Valor a confirmar na Caixa':fim?'Não teve prêmio':'Sem prêmio até agora':antes()?'Tudo pronto. Boa sorte!':'Esperando o resultado';
+  $('rs').replaceChildren(...(RS.length?RS.map(r=>{const d=el('div');d.append(el('p',`Concurso ${r.c}, ${r.d}`,'s'));r.n.forEach((s,i)=>{const b=bolas(l,{n:l=='supersete'?s.map((x,j)=>j*10+x):s,t:i?[]:r.t});b.style.margin='8px 0';d.append(b)});if(r.x)d.append(el('p',`${L.x}: ${r.x}`));d.append(el('p',r.de=='Caixa'?'Direto da Caixa.':'Lido de uma cópia pública. Confirme na Caixa.','s'));return d}):[el('p',antes()?'Depois do sorteio, abra este mesmo link: o resultado aparece aqui.':'Ainda não saiu ou a Caixa não respondeu. Tente mais tarde neste mesmo link.')]));
+  if(p?.premiado)$('rs').append(el('p','Valores antes de conferir imposto. O prêmio vence 90 dias depois do sorteio.','s'));$('re').hidden=fim||antes();
+  $('pt').textContent=p?.premiado&&p.v?`Prêmio de ${rsb(p.v)} dividido pela parte de cada um.`:`Total apostado: ${rsb(custo)}.`;
+  $('ps').replaceChildren(...gente.map((x,i)=>{const e=el('li'),d=el('div');d.append(el('b',x.n),el('span',`${pcb(x.p)} do bolão`,'s'));const q=p?.premiado&&p.v;e.append(d,el('b',rsb(q?v[i]:pagou[i]),q?'bom':''));return e}));
+  $('ct').textContent=gs.length>1?`As ${gs.length} cartelas`:'A cartela';$('js').replaceChildren(...gs.map((g,i)=>{const e=el('li'),r=RS.at(-1);e.append(el('b',`Cartela ${i+1}`),bolas(l,g,r));if(g.x)e.append(el('p',`${L.x}: ${g.x}`,'s'));
+    for(const y of RS){const q=conferir(l,g,y);e.append(el('p',`${ct>1?`Concurso ${y.c}: `:''}${q.ac.map((a,k)=>(l=='duplasena'?`${k+1}º sorteio: `:'')+a+(a==1?' acerto':' acertos')).join(', ')}${q.premiado?q.val==null?', premiada':`, ${rsb(Math.round(q.val*100))}`:''}`,q.premiado?'bom':'s'))}return e}))}
+async function atualizar(){if(!B||antes()||RS.length==B.ct)return;const eu=vez,b=B;$('re').disabled=true;$('re').textContent='Procurando…';const v=(await Promise.all(Array.from({length:b.ct},(_,i)=>RS.find(r=>r.c==b.c+i)||busca(b.l,b.c+i)))).filter(Boolean);$('re').disabled=false;$('re').textContent='Ver se já saiu';if(eu!=vez)return;RS=v;mostrar()}
+function abre(){vez++;RS=[];B=lerCodigo(location.hash.slice(1));$('co').hidden=!B;if(!B){$('ti').textContent='Link incompleto';$('gr').textContent='Peça o link de novo a quem organizou o bolão.';$('ob').textContent='';return}mostrar();atualizar()}
+$('re').onclick=atualizar;addEventListener('hashchange',abre);document.addEventListener('visibilitychange',()=>document.hidden||(B&&(mostrar(),atualizar())));abre();
+
+}</script></body></html>
